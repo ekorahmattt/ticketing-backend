@@ -57,4 +57,21 @@ class Message_model extends CI_Model
         $this->db->insert($this->table, $data);
         return $this->db->insert_id();
     }
+
+    public function getHistory($ip_address = null, $reporter_name = null)
+    {
+        $this->db->select('messages.id, messages.ticket_id, messages.sender_type, CASE WHEN messages.sender_type = "admin" THEN users.name WHEN messages.sender_type = "device" THEN tickets.reporter_name END AS sender_name, messages.message, messages.created_at, tickets.reporter_name as ticket_reporter, tickets.id as tck_id', FALSE);
+        $this->db->from($this->table);
+        $this->db->join('users', 'users.id = messages.sender_id', 'left');
+        $this->db->join('tickets', 'tickets.id = messages.ticket_id', 'left');
+        
+        if ($reporter_name) {
+            $this->db->where('tickets.reporter_name', $reporter_name);
+        } else if ($ip_address) {
+            $this->db->where('tickets.report_ip', $ip_address);
+        }
+        
+        $this->db->order_by('messages.created_at', 'ASC');
+        return $this->db->get()->result();
+    }
 }

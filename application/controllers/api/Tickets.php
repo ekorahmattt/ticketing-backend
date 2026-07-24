@@ -20,7 +20,14 @@ class Tickets extends BaseApiController
 
         if ($method === 'GET') {
             $device_id = $this->input->get('device_id');
-            if ($device_id) {
+            $ip_address = $this->input->get('ip_address');
+            $reporter_name = $this->input->get('reporter_name');
+            
+            if ($reporter_name) {
+                $tickets = $this->Ticket_model->getTicketsByReporterName($reporter_name);
+            } elseif ($ip_address) {
+                $tickets = $this->Ticket_model->getTicketsByIpAddress($ip_address);
+            } elseif ($device_id) {
                 $tickets = $this->Ticket_model->getTicketsByDeviceId($device_id);
             } else {
                 $tickets = $this->Ticket_model->getAllTickets();

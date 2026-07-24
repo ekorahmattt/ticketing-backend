@@ -85,4 +85,31 @@ class Messages extends BaseApiController
             'message' => 'message sent'
         ]));
     }
+
+    public function history()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_status_header(405)
+                ->set_output(json_encode([
+                'status' => 'error',
+                'message' => 'Method Not Allowed'
+            ]));
+        }
+
+        $ip_address = $this->input->get('ip_address');
+        $reporter_name = $this->input->get('reporter_name');
+
+        $messages = $this->Message_model->getHistory($ip_address, $reporter_name);
+
+        return $this->output
+            ->set_content_type('application/json')
+            ->set_status_header(200)
+            ->set_output(json_encode([
+            'status' => 'success',
+            'message' => 'message history retrieved',
+            'data' => $messages
+        ]));
+    }
 }
